@@ -1,6 +1,6 @@
-# Yozora : site de fan
+# Yozora : site de créateur de contenu
 
-Site de fan de Yozora, créatrice de contenu sur Twitch (VTuber). Il affiche son statut en direct, sa dernière vidéo, ses clips récents, son planning et ses réseaux.
+Site de Yozora, créatrice de contenu sur Twitch (VTuber). Il affiche son statut en direct, sa dernière vidéo, ses clips récents, son planning et ses réseaux.
 
 - Site en ligne : https://yozoravtfan.netlify.app
 - Chaîne Twitch : https://www.twitch.tv/yozora
