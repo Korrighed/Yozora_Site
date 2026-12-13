@@ -35,10 +35,31 @@ async function getAccessToken() {
     return cachedToken;
 }
 
+// Recent clips: last CLIPS_WINDOW_DAYS days, falling back to the latest clips
+// without a date filter when the window is empty (e.g. no stream recently).
+const CLIPS_WINDOW_DAYS = 30;
+
+async function fetchRecentClips(broadcasterId, headers) {
+    const endedAt = new Date();
+    const startedAt = new Date(endedAt.getTime() - CLIPS_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+    const base = `https://api.twitch.tv/helix/clips?broadcaster_id=${broadcasterId}&first=10`;
+
+    const windowed = await fetch(
+        `${base}&started_at=${startedAt.toISOString()}&ended_at=${endedAt.toISOString()}`,
+        { headers }
+    ).then(res => res.json());
+
+    if (windowed.data && windowed.data.length > 0) {
+        return windowed;
+    }
+
+    return fetch(base, { headers }).then(res => res.json());
+}
+
 // Main handler
 export const handler = async (event, context) => {
     // Enable CORS — allowlist prod + local dev
-    const allowedOrigins = ['https://yozovtfan.netlify.app', 'http://localhost:8888'];
+    const allowedOrigins = ['https://yozoravtfan.netlify.app', 'http://localhost:8888'];
     const requestOrigin = event.headers?.origin || '';
     const corsOrigin = allowedOrigins.includes(requestOrigin) ? requestOrigin : allowedOrigins[0];
     const headers = {
@@ -77,7 +98,7 @@ export const handler = async (event, context) => {
         const broadcasterId = userData.data[0].id;
 
         // Fetch all data in parallel using PUBLIC endpoints
-        const [streamRes, videosRes, clipsRes] = await Promise.all([
+        const [streamRes, videosRes, clipsData] = await Promise.all([
             // Check if live - PUBLIC endpoint
             fetch(`https://api.twitch.tv/helix/streams?user_login=${broadcasterLogin}`, {
                 headers: {
@@ -94,19 +115,16 @@ export const handler = async (event, context) => {
                 }
             }),
 
-            // Get recent clips — fetch 10 from July 2026
-            fetch(`https://api.twitch.tv/helix/clips?broadcaster_id=${broadcasterId}&first=10&started_at=2026-07-01T00:00:00Z&ended_at=2026-07-12T23:59:59Z`, {
-                headers: {
-                    'Client-ID': clientId,
-                    'Authorization': `Bearer ${token}`
-                }
+            // Get recent clips (rolling window, see fetchRecentClips)
+            fetchRecentClips(broadcasterId, {
+                'Client-ID': clientId,
+                'Authorization': `Bearer ${token}`
             })
         ]);
 
-        const [streamData, videosData, clipsData] = await Promise.all([
+        const [streamData, videosData] = await Promise.all([
             streamRes.json(),
-            videosRes.json(),
-            clipsRes.json()
+            videosRes.json()
         ]);
 
         const recentClips = (clipsData.data || [])
