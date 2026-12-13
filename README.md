@@ -1,9 +1,19 @@
-# Yozora : site de créateur de contenu
+# Site vitrine de créateur de contenu
 
-Site de Yozora, créatrice de contenu sur Twitch (VTuber). Il affiche son statut en direct, sa dernière vidéo, ses clips récents, son planning et ses réseaux.
+Site vitrine pensé pour s'adapter facilement à n'importe quel créateur de contenu Twitch. L'objectif est d'offrir les fonctions de base pour informer la communauté :
 
-- Site en ligne : https://yozoravtfan.netlify.app
-- Chaîne Twitch : https://www.twitch.tv/yozora
+- statut en direct, mis à jour automatiquement ;
+- dernière rediffusion et clips récents ;
+- planning des diffusions ;
+- liens vers les réseaux.
+
+Démo en ligne : https://yozoravtfan.netlify.app
+
+## Adapter le site
+
+- **Style** : couleurs, police, tailles de texte et espacements sont des variables CSS regroupées dans `:root` (`src/styles/main.css`). Changer ces valeurs suffit à changer l'identité visuelle, sans toucher au reste du code.
+- **Chaîne Twitch** : l'identifiant de la chaîne se règle dans `netlify/functions/Twitch.js` (`broadcasterLogin`) et dans les liens de `src/components/TwitchIntegration.js`.
+- **Contenus** : textes, planning et réseaux sont dans `index.html`.
 
 ## Stack
 
