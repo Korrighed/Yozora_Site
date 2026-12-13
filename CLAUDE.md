@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Fan site for Yozora, a VTuber Raccoon Dog from New Zealand. Live at https://yozovtfan.netlify.app — Twitch: https://www.twitch.tv/yozora
+Fan site for Yozora, a VTuber Raccoon Dog from New Zealand. Live at https://yozoravtfan.netlify.app — Twitch: https://www.twitch.tv/yozora
 
 **Stack:** Vanilla JavaScript (ESM), CSS, Bootstrap 5, Vite, Netlify Functions
 
@@ -47,7 +47,7 @@ Get credentials at https://dev.twitch.tv/console/apps (App type: Confidential). 
 
 ## Twitch Function
 
-`netlify/functions/Twitch.js` handles OAuth (Client Credentials flow, token cached 1 hour) and fetches from Helix endpoints: user info, live status, last 5 VODs, top 5 clips (last 7 days). Returns `{ isLive, stream, videos, clips, broadcaster }`.
+`netlify/functions/Twitch.js` handles OAuth (Client Credentials flow, token cached 1 hour) and fetches from Helix endpoints: user info, live status, last 5 VODs, up to 10 clips from the last 30 days (falls back to the latest clips if the window is empty). Returns `{ isLive, stream, videos, clips, broadcaster }`.
 
 `TwitchIntegration.js` polls this endpoint every 2 minutes and shows the live embed if live, otherwise falls back to the latest VOD.
 
